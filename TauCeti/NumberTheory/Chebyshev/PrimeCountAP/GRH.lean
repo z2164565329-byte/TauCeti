@@ -75,7 +75,7 @@ theorem exists_primeAP_error_bounds_of_zeroFreeRightOf (q : ℕ) [NeZero q] :
         |thetaAP q a x - x / q.totient| ≤ C * x ^ σ * Real.log x ^ 2 ∧
         |(primeCountAP q a x : ℝ) - logIntegral x / q.totient| ≤ C * x ^ σ * Real.log x := by
   obtain ⟨C, hC, h⟩ := exists_abs_psiAP_sub_le_of_zeroFreeRightOf q
-  refine ⟨5 * C + 28, by positivity, fun {σ} hσ hz {a} ha {x} hx ↦ ?_⟩
+  refine ⟨2 * C + 16, by positivity, fun {σ} hσ hz {a} ha {x} hx ↦ ?_⟩
   have hψ {t : ℝ} (ht : 2 ≤ t) := h (by linarith : 0 ≤ σ) hz ha ht
   have hp := Real.rpow_nonneg (two_pos.trans_le hx).le σ
   refine ⟨(hψ hx).trans ?_, (abs_thetaAP_sub_div_totient_le_of_abs_psiAP_sub_le
@@ -84,7 +84,7 @@ theorem exists_primeAP_error_bounds_of_zeroFreeRightOf (q : ℕ) [NeZero q] :
       (sq_nonneg _)
   · exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith) hp)
       (sq_nonneg _)
-  · exact abs_primeCountAP_sub_logIntegral_div_totient_le_of_abs_psiAP_sub_le hx hσ hC.le
+  · exact abs_primeCountAP_sub_logIntegral_div_totient_le_of_abs_psiAP_sub_le hx hσ
       fun _ ht ↦ hψ ht.1
 
 /-- The prime number theorem in arithmetic progressions with the von Koch errors.
