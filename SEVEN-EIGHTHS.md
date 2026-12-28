@@ -1,7 +1,6 @@
-# A prime to the right of every real x ≥ 4 under RH
+# A prime to the right of every real x ≥ 4
 
-**The coefficient is 7/8.** For every real $x\ge 4$, assuming the Riemann hypothesis,
-the following interval contains a prime
+**The coefficient is 7/8.** For every real $x\ge 4$ the following interval contains a prime
 
 $$
 \left(x,\ x+\frac78\sqrt{x}\log x\right].
@@ -10,7 +9,16 @@ $$
 The left endpoint is open. Taking $x=p_n$ gives the bound on the next prime directly.
 The companion interval $(x-\tfrac78\sqrt x\log x,x]$ works for all real $x\ge 2$.
 
-[Lean statements and proofs](TauCeti/NumberTheory/LSeries/RiemannZeta/PrimeIntervals.lean#L37-L118) ·
+[Final theorem](SevenEighths.lean#L25-L47) ·
+[Reproduction script](verify-with-rh.py) ·
+[Lean community statement](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)
+
+The [four application theorems](SevenEighths.lean#L25-L47) take no RH parameter.
+They apply the interval results to the theorem [`riemannHypothesis`](https://github.com/leanprover-community/riemann-hypothesis/blob/cd181234705059a5719c24808d66945e79a23cab/src/Main.lean#L5-L6)
+of Levent Alpöge with Claude. This branch contributes the prime interval
+argument and its Lean formalization. The proof of RH is external.
+
+[Parameterized Lean proofs](TauCeti/NumberTheory/LSeries/RiemannZeta/PrimeIntervals.lean#L37-L118) ·
 [Check the types and axioms](CheckSevenEighths.lean) ·
 [Original Theorem 5, page 5](https://arxiv.org/pdf/1708.04122#page=5) ·
 [Tau Ceti roadmap §2.5](https://github.com/TauCetiProject/TauCetiRoadmap/blob/main/TauCetiRoadmap/ExplicitPrimeCounting/README.md#25-short-intervals-under-the-riemann-hypothesis)
@@ -22,7 +30,9 @@ coefficient $22/25=0.88$. The Lean proof here uses $7/8=0.875$, a reduction
 of $1/176$ of that length. The [two corollaries](TauCeti/NumberTheory/LSeries/RiemannZeta/PrimeIntervals.lean#L63-L75)
 give their interval and gap conclusions. The roadmap's additional finite
 verification input `PrimeGapLogSquareVerified` is unnecessary for this argument.
-The comparison is with that specific theorem. No record or priority claim is intended.
+The comparison is with that specific theorem. For context, [Giraudin, Theorem 1](https://hexagonmath.org/pdf/2611.00992v1#page=1)
+gives a smaller coefficient, $0.8513$. This is a formal proof of the stated
+bound, with no claim to priority or to the best published constant.
 
 ## How the proof works
 
@@ -60,7 +70,39 @@ $$
 [Balance.lean](TauCeti/NumberTheory/LSeries/RiemannZeta/PrimeIntervals/Balance.lean) proves the strict reverse
 inequality for $L\ge 32$. Thus an empty interval is impossible.
 
-## Reproduce
+## Reproduce the final statements
+
+Start with this repository and the RH library in sibling directories. Use
+Python 3.9 or newer, Git, Elan and the Lean version in `lean-toolchain`.
+The RH checkout and its dependencies require substantial space and memory.
+
+```sh
+git clone --single-branch --branch research/prime-gaps-seven-eighths https://github.com/z2164565329-byte/TauCeti.git
+git clone https://github.com/leanprover-community/riemann-hypothesis.git
+cd riemann-hypothesis
+git checkout cd181234705059a5719c24808d66945e79a23cab
+lake exe cache get
+python3 ../TauCeti/verify-with-rh.py
+```
+
+The [script](verify-with-rh.py) checks the source revision and the two library
+pins, builds `Main` and the imported libraries, and compiles the 28 interval
+modules and [the application](SevenEighths.lean) into a temporary directory.
+The RH project pins Tau Ceti at `234714a1`. To use this earlier revision the
+script supplies an elementary conjugation argument and two counting lemmas
+from the later Tau Ceti revision. Neither change introduces a hypothesis.
+It does not modify the RH source tree.
+
+The [audit reader](SevenEighthsAudit.lean) reads the full proof terms from
+the compiled modules in batches. The script checks the dependency closure
+of each final statement for missing references, unsafe or partial definitions
+and unexpected axioms. It also checks that every closure reaches the imported
+proof of RH. The expected axioms are `propext`, `Classical.choice` and
+`Quot.sound`. Set `SEVEN_INTERPRET=1` to interpret the reader instead of
+compiling it. On a machine with enough RAM, set `SEVEN_PRINT_AXIOMS=1`
+for Lean's monolithic `#print axioms` as an additional check.
+
+## Check just the parameterized version
 
 Use the Lean version and Mathlib revision pinned by this checkout.
 From the repository root, with dependencies available, run
